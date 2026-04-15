@@ -1,0 +1,77 @@
+@startuml
+title Health Practice Booking and Scheduling Data Model
+
+hide circle
+skinparam classAttributeIconSize 0
+
+class Timetable {
+  +id: UUID
+  +name: String
+  +startDate: Date
+  +endDate: Date
+  +status: TimetableStatus
+}
+
+class Block {
+  +id: UUID
+  +startDateTime: DateTime
+  +endDateTime: DateTime
+  +type: BlockType
+  +status: BlockStatus
+  +notes: String
+}
+
+class Practitioner {
+  +id: UUID
+  +fullName: String
+  +specialty: String
+  +registrationNumber: String
+}
+
+class Patient {
+  +id: UUID
+  +fullName: String
+  +dateOfBirth: Date
+  +medicalRecordNumber: String
+}
+
+class Room {
+  +id: UUID
+  +name: String
+  +location: String
+  +roomType: String
+}
+
+enum TimetableStatus {
+  Draft
+  Active
+  Archived
+}
+
+enum BlockType {
+  Appointment
+  Break
+  Admin
+  Unavailable
+}
+
+enum BlockStatus {
+  Planned
+  Confirmed
+  Completed
+  Cancelled
+}
+
+Timetable "1" *-- "1..*" Block : contains
+Block "1" --> "1" Practitioner : assigned to
+Block "0..1" --> "1" Patient : for
+Block "1" --> "1" Room : uses
+
+note right of Block
+  A Block represents one scheduled time slot.
+  Time is captured with startDateTime and endDateTime.
+  Patient is optional to support non-patient blocks
+  (for example, breaks or admin time).
+end note
+
+@enduml
